@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CIVJ · Comparador de precios de videojuegos</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--page:#ebe9e6;--bg:#fff;--card:#fff;--field:#f0f0f2;--text:#15171c;--muted:#6f7480;--line:#e3e4e9;--blue:#4559c4;--blue-bg:#e5ebfb;--blue-line:#a9b7ee;--gold:#d3a04a;--cream:#fdf0dd;--cream-t:#9a5a12;--btn:#14161b;--btn-t:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#07080a;--bg:#0f1115;--card:#171a21;--field:#1c1f27;--text:#f2f3f5;--muted:#9aa0ac;--line:#2a2e38;--blue:#8fa1ff;--blue-bg:#1d2447;--blue-line:#3a4691;--gold:#e0b15f;--cream:#2d2415;--cream-t:#f0b45e;--btn:#f2f3f5;--btn-t:#111}}
+:root[data-theme="dark"]{--page:#07080a;--bg:#0f1115;--card:#171a21;--field:#1c1f27;--text:#f2f3f5;--muted:#9aa0ac;--line:#2a2e38;--blue:#8fa1ff;--blue-bg:#1d2447;--blue-line:#3a4691;--gold:#e0b15f;--cream:#2d2415;--cream-t:#f0b45e;--btn:#f2f3f5;--btn-t:#111}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--page);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:480px;min-height:100vh;background:var(--bg)}
+main{padding:16px 16px 96px}
+.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.top b{font-size:22px}.top span,.muted{color:var(--muted);font-size:13px}
+h2{margin:0 0 4px;font-size:22px}
+.sec{color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.06em;margin:16px 0 8px}
+.field{display:flex;align-items:center;gap:10px;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:0 14px;color:var(--muted);height:46px}
+.field input,.field select{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font-size:15px;height:100%}
+.field select option{color:#111}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 14px}
+.tile{background:var(--field);border:1.5px solid var(--line);border-radius:16px;padding:12px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text);font-size:11.5px;cursor:pointer}
+.tile.on{background:var(--blue-bg);border-color:var(--blue-line);color:var(--blue)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.cover{position:relative;aspect-ratio:1/1.02;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;cursor:pointer}
+.cover span{color:#fff;font-weight:800;font-size:19px;line-height:1.05;text-transform:uppercase;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.cover em{position:absolute;left:8px;bottom:8px;font-style:normal;background:rgba(245,245,247,.92);color:#15171c;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:600}
+.gn{font-weight:700;font-size:14px;padding:8px 10px 0}
+.gc svg{padding:0 10px}
+.gc .btn{margin:6px 10px 10px;width:auto}
+.btn{width:100%;height:48px;border:0;border-radius:12px;background:var(--btn);color:var(--btn-t);font-size:15px;font-weight:600;cursor:pointer;margin-top:10px}
+.btn.sm{height:34px;font-size:13px;margin-top:6px}
+.btn.alt{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.link{background:none;border:0;color:var(--muted);font-size:14px;cursor:pointer;padding:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.thumb{width:56px;height:56px;border-radius:14px;flex:none}
+.circ{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--field);color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none}
+.circ.on{background:var(--blue-bg);border-color:var(--blue-line);color:var(--blue)}
+.cream{background:var(--cream);color:var(--cream-t);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:500}
+.store{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:var(--card)}
+.store.best{background:var(--blue-bg);border-color:var(--blue-line);color:var(--blue)}
+.store small{display:block;font-size:12px;font-weight:400}
+.store .p{text-align:right;font-size:18px;font-weight:700;color:var(--text)}.store.best .p{color:var(--blue)}.store .p small{color:var(--muted)}
+.hero{margin:-16px -16px 0;padding:14px 16px 46px;color:#fff;position:relative}
+.hero .hn{text-align:center;font-size:26px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin:2px 0 12px}
+.hero .back{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;padding:0}
+.sheet{position:relative;margin:-26px -16px 0;background:var(--bg);border-radius:22px 22px 0 0;padding:16px}
+.leg{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:6px}.leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.ev{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.ev i{width:8px;height:8px;border-radius:50%;background:var(--blue);flex:none}.ev div{flex:1}.ev b{display:block;font-size:15px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:var(--card);border-top:1px solid var(--line);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;cursor:pointer}
+nav button.on{color:var(--text);font-weight:600}
+svg{display:block;max-width:100%}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--btn);color:var(--btn-t);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app"><main id="view"></main><nav id="tabs"></nav></div>
+<div id="toast"></div>
+<script>
+const G=(a,b,c)=>`linear-gradient(160deg,${a},${b} 60%,${c})`;
+const GAMES=[
+ {id:1,name:"Elden Ring",plat:"PC",genre:"RPG",p30:68,p15:90,c:G("#1b2340","#3c3a2a","#a9863a"),prices:[["Eneba",89900],["Steam",129900],["Epic Games Store",139900]],hist:[179900,169900,149900,139900,129900,89900]},
+ {id:2,name:"Hades II",plat:"PC",genre:"Acción",p30:40,p15:55,c:G("#2b0f1f","#7a1d3a","#e0663a"),prices:[["Steam",99900],["Epic Games Store",104900],["Eneba",109900]],hist:[109900,109900,104900,104900,99900,99900]},
+ {id:3,name:"Hollow Knight",plat:"PC",genre:"Aventura",p30:75,p15:80,c:G("#0d1b26","#27506b","#8fb8c9"),prices:[["Eneba",29900],["Steam",39900],["Epic Games Store",41900]],hist:[49900,44900,39900,39900,34900,29900]},
+ {id:4,name:"God of War Ragnarök",plat:"Consolas",genre:"Acción",p30:35,p15:45,c:G("#1d2a35","#5b6f7d","#c8d3da"),prices:[["PlayStation Store",229900],["Eneba",199900]],hist:[279900,259900,249900,239900,229900,199900]}
+];
+const EVENTS=[["Summer Steam Sale","27 jun · 2026"],["Epic Games Store Sale","28 jun · 2026"]];
+const MONTHS=["Ene","Feb","Mar","Abr","May","Jun"],GENRES=["Género","RPG","Acción","Aventura"],STORES=["Tiendas","Steam","Eneba","Epic Games Store","PlayStation Store"];
+const IC={pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ con:'<rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 12h3M8.5 10.5v3"/><circle cx="15.5" cy="11" r=".7"/><circle cx="17.5" cy="13" r=".7"/>',
+ sto:'<path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9c0 1.5 1.5 2 2.7 2S9 10.5 9 9c0 1.5 1.3 2 3 2s3-.5 3-2c0 1.5 1.1 2 2.3 2S20 10.5 20 9M9 20v-5h6v5"/>',
+ gen:'<path d="M12 3a9 9 0 100 18c1.4 0 2-1 1.5-2-.6-1.2.2-2.5 1.5-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r=".8"/><circle cx="10" cy="7" r=".8"/><circle cx="15" cy="7.5" r=".8"/>',
+ home:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ bell:'<path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/>',
+ clk:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ sea:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+ chv:'<path d="M9 6l6 6-6 6"/>'};
+const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+const TABS=[["home","home","Catálogo"],["compare","cal","Comparación"],["alerts","bell","Alertas"],["history","clk","Historial"]];
+
+const S={tab:"home",open:null,q:"",plat:null,genre:0,store:0,cmp:1,n:6,alerts:[],viewed:[]};
+try{S.alerts=JSON.parse(localStorage.getItem("civj-alerts")||"[]");S.viewed=JSON.parse(localStorage.getItem("civj-viewed")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("civj-alerts",JSON.stringify(S.alerts));localStorage.setItem("civj-viewed",JSON.stringify(S.viewed))}catch(e){}};
+const $=id=>document.getElementById(id);
+const num=n=>n.toLocaleString("es-CO"),cop=n=>"$"+num(n)+" COP";
+const best=g=>g.prices.reduce((a,b)=>b[1]<a[1]?b:a),game=id=>GAMES.find(g=>g.id===id);
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2000)}
+function go(t){S.tab=t;S.open=null;render();window.scrollTo(0,0)}
+function openGame(id){S.open=id;S.viewed=[id,...S.viewed.filter(x=>x!==id)].slice(0,10);save();render();window.scrollTo(0,0)}
+function toggleAlert(id){const i=S.alerts.indexOf(id);if(i<0){S.alerts.push(id);toast("Alerta creada para "+game(id).name)}else{S.alerts.splice(i,1);toast("Alerta eliminada")}save();render()}
+
+function spark(h){const W=100,H=22,mn=Math.min(...h),r=Math.max(Math.max(...h)-mn,1),p=h.map((v,i)=>[i*W/(h.length-1),H-2-(v-mn)/r*(H-4)]),l=p.map(q=>q.join(",")).join(" ");
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" height="22" width="100%"><polygon points="${l} ${W},${H} 0,${H}" fill="var(--blue-bg)"/><polyline points="${l}" fill="none" stroke="var(--blue)" stroke-width="1.5"/></svg>`}
+function chart(g,n){const W=340,H=170,L=52,R=10,T=8,B=22,nom=g.hist.slice(-n),adj=nom.map(v=>Math.round(v*.9/100)*100),all=nom.concat(adj),mn=Math.min(...all),mx=Math.max(...all),r=Math.max(mx-mn,1);
+ const X=i=>L+i*(W-L-R)/(n-1),Y=v=>T+(1-(v-mn)/r)*(H-T-B),ln=a=>a.map((v,i)=>X(i)+","+Y(v)).join(" ");
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+ for(let k=0;k<5;k++){const v=mx-(mx-mn)*k/4,y=Y(v);s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+3}" font-size="9" text-anchor="end" fill="var(--muted)">$${num(Math.round(v/100)*100)}</text>`}
+ s+=`<polygon points="${ln(adj)} ${X(n-1)},${H-B} ${X(0)},${H-B}" fill="var(--blue-bg)" opacity=".8"/>`;
+ [[nom,"var(--gold)"],[adj,"var(--blue)"]].forEach(([a,c])=>{s+=`<polyline points="${ln(a)}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>`+a.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3.6" fill="${c}"/>`).join("")});
+ return s+MONTHS.slice(-n).map((m,i)=>`<text x="${X(i)}" y="${H-6}" font-size="10" text-anchor="middle" fill="var(--muted)">${m}</text>`).join("")+`</svg>`}
+function pred(p){const b=[.3,.32,.3,.4,.55,1,.7,.8],W=300,H=70,q=b.map((v,i)=>[i*W/7,H-6-v*(p/100)*(H-16)]),l=q.map(x=>x.join(",")).join(" ");
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%"><polygon points="${l} ${W},${H} 0,${H}" fill="var(--gold)" opacity=".25"/><polyline points="${l}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${q[5][0]}" cy="${q[5][1]}" r="4" fill="var(--blue)"/></svg>`}
+
+const card=g=>{const b=best(g);return `<div class="gc"><div class="cover" style="background:${g.c}" onclick="openGame(${g.id})"><span>${g.name}</span><em>${cop(b[1])}</em></div><div class="gn">${g.name}</div>${spark(g.hist)}<button class="btn sm" onclick="openGame(${g.id})">Ver detalles</button></div>`};
+const filtered=()=>GAMES.filter(g=>g.name.toLowerCase().includes(S.q.toLowerCase())&&(!S.plat||g.plat===S.plat)&&(!S.genre||g.genre===GENRES[S.genre])&&(!S.store||g.prices.some(p=>p[0]===STORES[S.store])));
+const gridHTML=l=>l.length?`<div class="grid">${l.map(card).join("")}</div>`:'<p class="muted">Sin resultados.</p>';
+const renderList=()=>{$("list").innerHTML=gridHTML(filtered())};
+const hdr=`<div class="top"><b>CIVJ</b><span>Colombia</span></div>`;
+
+function home(){
+ if(S.open){const g=game(S.open),b=best(g),on=S.alerts.includes(g.id);
+  return hdr+`<button class="link" onclick="S.open=null;render()">← Volver al catálogo</button>
+  <div class="field" style="color:var(--text)">${g.name}</div>
+  <div class="row" style="margin:14px 0"><div class="row" style="justify-content:flex-start"><div class="thumb" style="background:${g.c}"></div><div><b style="font-size:18px">${g.name}</b><div class="muted">${g.plat} · Todas las tiendas</div></div></div><button class="circ ${on?"on":""}" onclick="toggleAlert(${g.id})" aria-label="Alerta">${ic("bell",17)}</button></div>
+  <div class="cream">${g.p30}% de probabilidad de oferta en 30 días</div>
+  <div class="sec">PRECIOS POR TIENDA</div>
+  ${g.prices.map(p=>`<div class="store ${p===b?"best":""}"><div><b>${p[0]}</b>${p===b?"<small>Mejor precio ajustado</small>":""}</div><div class="p">$${num(p[1])}<small>COP</small></div></div>`).join("")}
+  <p class="muted">Precio ajustado según poder adquisitivo en Colombia. El nominal más bajo puede no ser el más conveniente.</p>
+  <button class="btn" onclick="toggleAlert(${g.id})">${on?"Quitar alerta de precio":"Crear alerta de precio"}</button>
+  <button class="btn alt" onclick="S.cmp=${g.id};go('compare')">Ver comparación e historial</button>`}
+ const T=(k,i,l,on,f)=>`<button class="tile ${on?"on":""}" onclick="${f}">${ic(i)}${l}</button>`;
+ return hdr+`<div class="field">${ic("sea",18)}<input placeholder="Buscar..." value="${S.q}" oninput="S.q=this.value;renderList()"></div>
+ <div class="tiles">${T(0,"pc","PC",S.plat==="PC","S.plat=S.plat==='PC'?null:'PC';render()")}${T(0,"con","Consolas",S.plat==="Consolas","S.plat=S.plat==='Consolas'?null:'Consolas';render()")}${T(0,"sto",S.store?STORES[S.store].split(" ")[0]:"Tiendas",S.store,"S.store=(S.store+1)%STORES.length;render()")}${T(0,"gen",GENRES[S.genre],S.genre,"S.genre=(S.genre+1)%GENRES.length;render()")}</div>
+ <div class="sec" style="margin-top:0">01 · CATÁLOGO</div><div id="list">${gridHTML(filtered())}</div>`}
+
+function compare(){const g=game(S.cmp);
+ return `<div class="hero" style="background:${g.c}"><button class="back" onclick="go('home')" aria-label="Volver">←</button><div class="hn">${g.name}</div>
+  <div class="row" style="justify-content:flex-start"><div class="thumb" style="background:${g.c};border:2px solid rgba(255,255,255,.3)"></div><div><b style="font-size:20px">${g.name}</b><div style="opacity:.8;font-size:13px">${g.plat} · Todas las tiendas</div></div></div></div>
+ <div class="sheet"><div class="sec" style="margin-top:0">02 · COMPARACIÓN</div>
+  <div class="field" style="margin-bottom:12px"><select onchange="S.cmp=+this.value;render()">${GAMES.map(x=>`<option value="${x.id}" ${x.id===g.id?"selected":""}>${x.name}</option>`).join("")}</select></div>
+  <div class="card"><div class="row"><b>Price History</b><div class="field" style="height:32px;padding:0 8px;border-radius:10px;font-size:12px"><select onchange="S.n=+this.value;render()" style="font-size:12px"><option value="6" ${S.n===6?"selected":""}>Últimos 6 meses</option><option value="3" ${S.n===3?"selected":""}>Últimos 3 meses</option></select></div></div>
+  ${chart(g,S.n)}<div class="leg"><span><i style="background:var(--blue)"></i>Precio ajustado</span><span><i style="background:var(--gold)"></i>Precio nominal</span></div></div>
+  <div class="cream" style="border-radius:16px;padding:14px 16px"><b>Market Prediction</b><div style="font-size:13px;margin:2px 0 6px">${g.p15}% de probabilidad de oferta en 15 días</div>${pred(g.p15)}</div>
+  <div class="sec">EVENTOS</div>${EVENTS.map(e=>`<div class="ev"><i></i><div><b>${e[0]}</b><span class="muted">${e[1]}</span></div><span class="muted">${ic("chv",18)}</span></div>`).join("")}</div>`}
+
+function alerts(){return hdr+`<h2>Mis alertas</h2><div style="height:10px"></div>`+(S.alerts.length?S.alerts.map(id=>{const g=game(id),b=best(g);return `<div class="card row"><div class="row" style="justify-content:flex-start;cursor:pointer" onclick="openGame(${id});S.tab='home';render()"><div class="thumb" style="background:${g.c};width:44px;height:44px"></div><div><b>${g.name}</b><div class="muted">Precio actual: ${cop(b[1])} · ${b[0]}</div></div></div><button class="circ" onclick="toggleAlert(${id})" aria-label="Quitar">✕</button></div>`}).join(""):'<p class="muted">Aún no tienes alertas. Crea una desde el detalle de un juego.</p>')}
+
+function histV(){return hdr+`<div class="sec" style="margin-top:0">03 · HISTORIAL</div><h2>Vistos recientemente</h2><div style="height:10px"></div>`+(S.viewed.length?gridHTML(S.viewed.map(game))+`<button class="btn alt" onclick="S.viewed=[];save();render()">Borrar historial</button>`:'<p class="muted">Todavía no has visto ningún juego.</p>')}
+
+function render(){
+ $("view").innerHTML={home,compare,alerts,history:histV}[S.tab]();
+ $("tabs").innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?"on":""}" onclick="go('${t[0]}')">${ic(t[1],24)}${t[2]}</button>`).join("");
+}
+render();
+</script>
+</body>
+</html>
